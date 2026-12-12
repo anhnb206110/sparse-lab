@@ -1,17 +1,6 @@
----
-title: Sparse Lab
-emoji: 🧮
-colorFrom: blue
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Jacobi, Gauss–Seidel, SOR, SSOR cho hệ tuyến tính thưa
----
-
 # Sparse Lab
 
-> **Triển khai:** mỗi lần đẩy lên nhánh `main`, GitHub Actions chạy kiểm thử rồi đồng bộ mã sang Hugging Face Space (Docker). Xem mục [Triển khai](#triển-khai) ở cuối.
+> **Triển khai:** mỗi lần đẩy lên nhánh `main`, GitHub Actions chạy kiểm thử và build Docker; khi CI xanh, Render tự build lại và triển khai. Xem mục [Triển khai](#triển-khai) ở cuối.
 
 Web demo bằng tiếng Việt cho bài tấm nhiệt và bốn phương pháp **Jacobi, Gauss–Seidel, SOR, SSOR**. Backend NumPy/SciPy CSR cho lưới nhỏ và Numba stencil cho lưới lớn. Thiết kế theo video `output/sparse-iter-video/v11/v11d`: nền trắng, Google Sans Flex, nhấn xanh `#1f6fc0`.
 
@@ -104,18 +93,14 @@ Kiểm tra stencil, biên/nguồn, n=1, trường hợp b=0, đối chiếu từ
 
 ## Triển khai
 
-Ứng dụng chạy dạng container Docker trên **Hugging Face Spaces**. Space đọc cấu hình từ khối YAML ở đầu tệp này (`sdk: docker`, `app_port: 7860`).
+Ứng dụng chạy dạng container Docker trên **Render** (Web Service, gói Free), build thẳng từ `Dockerfile` của repo này. Cấu hình nằm trong `render.yaml`.
 
-Quy trình CI/CD nằm trong `.github/workflows/ci-cd.yml`:
+Quy trình CI/CD:
 
-1. **test**: cài `requirements-dev.txt`, chạy `python -m unittest discover -s tests -v`.
-2. **docker**: build `Dockerfile`, chạy thử container và gọi `/api/health`.
-3. **deploy** (chỉ khi đẩy lên `main`): tải mã lên Space bằng `huggingface_hub` (tự tạo Space nếu chưa có).
-
-Cấu hình một lần trong *Settings → Secrets and variables → Actions* của repo GitHub:
-
-- Secret `HF_TOKEN`: token Hugging Face có quyền *write*.
-- Variable `HF_SPACE`: tên Space dạng `<tài-khoản>/sparse-lab`.
+1. **GitHub Actions** (`.github/workflows/ci-cd.yml`), chạy với mọi lần đẩy và pull request:
+   - **test**: cài `requirements-dev.txt`, chạy `python -m unittest discover -s tests -v`.
+   - **docker**: build `Dockerfile`, chạy thử container và gọi `/api/health`.
+2. **Render** theo dõi nhánh `main` và chỉ triển khai khi các kiểm tra CI ở trên đều xanh (*Auto-Deploy: After CI Checks Pass*). Render dùng `/api/health` để biết bản mới đã sẵn sàng.
 
 Chạy container ở máy:
 
@@ -124,4 +109,8 @@ docker build -t sparse-lab .
 docker run -p 7860:7860 sparse-lab   # mở http://localhost:7860
 ```
 
-Bản công khai chỉ xử lý **một tác vụ giải mỗi lúc** (tác vụ thứ hai nhận mã 409 cho tới khi tác vụ trước xong), và cỡ bài toán lớn bị giới hạn bởi RAM của Space.
+Giới hạn của bản công khai:
+
+- Chỉ xử lý **một tác vụ giải mỗi lúc**; tác vụ thứ hai nhận mã 409 cho tới khi tác vụ trước xong.
+- Gói Free có 512 MB RAM nên cỡ lưới lớn bị giới hạn theo RAM còn trống.
+- Dịch vụ ngủ sau khoảng 15 phút không có truy cập; lần mở đầu tiên sau đó chờ khoảng một phút.
