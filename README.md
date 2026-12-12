@@ -4,32 +4,32 @@
 [![Demo](https://img.shields.io/badge/demo-sparse--lab.onrender.com-1f6fc0)](https://sparse-lab.onrender.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Tiếng Việt** · [English](README.en.md)
+**English** · [Tiếng Việt](README.vi.md)
 
-Ứng dụng web minh họa bốn phương pháp lặp **Jacobi, Gauss–Seidel, SOR và SSOR** cho hệ tuyến tính thưa. Có ba bài toán vật lý: tấm nhiệt (phương trình Poisson), chuỗi lò xo và mạng điện trở. Bạn đổi tham số, chạy phép giải thật trên Python và xem từng bước lặp, từng lượt quét, phần dư và cấu trúc ma trận thưa.
+A web app that shows four classical iterative methods — **Jacobi, Gauss–Seidel, SOR and SSOR** — solving sparse linear systems. It has three physical models: a heat plate (Poisson equation), a spring chain and a resistor network. Change the parameters, run a real solve in Python, and watch every iteration, every sweep, the residual and the sparse matrix structure.
 
-**Dùng thử:** <https://sparse-lab.onrender.com>. Giao diện có tiếng Việt và tiếng Anh: bấm nút `EN`/`VI` ở góc phải, hoặc thêm `?lang=en` vào địa chỉ.
+**Try it:** <https://sparse-lab.onrender.com>. The interface is available in Vietnamese and English: use the `EN`/`VI` button in the top-right corner, or add `?lang=en` to the address.
 
 > [!WARNING]
-> **Bản demo công khai có tài nguyên rất hạn chế.** Nó chạy trên gói miễn phí của Render: khoảng 512 MB RAM, CPU dùng chung, chỉ một phép tính mỗi lúc cho mọi người truy cập. Mỗi phương pháp được tính tối đa 5 phút, và máy chủ tự ngủ sau khoảng 15 phút không ai dùng (lần mở đầu sau đó phải chờ khoảng một phút).
+> **The public demo has very limited resources.** It runs on Render's free plan: about 512 MB of RAM, a shared CPU, and a single computation at a time for all visitors. Each method may compute for at most 5 minutes, and the server sleeps after about 15 minutes without traffic (the first visit afterwards waits about a minute).
 >
-> Khi số ẩn vượt khoảng **250.000** (lưới Poisson lớn hơn 500 × 500), giao diện sẽ hiện cảnh báo. Với bài toán cỡ đó, hãy [chạy trên máy của bạn](#chạy-trên-máy-của-bạn): mã nguồn giống hệt bản demo, và chỉ bị giới hạn bởi RAM, CPU của máy bạn.
+> Above roughly **250,000 unknowns** (a Poisson grid larger than 500 × 500), the interface shows a warning. For problems that size, [run it on your own machine](#run-it-on-your-own-machine): the code is identical to the demo and is limited only by your machine's RAM and CPU.
 
-## Tính năng
+## Features
 
-- **Ba mô hình**, cùng dẫn về một hệ `A x = b` thưa, đối xứng xác định dương:
-  - *Tấm nhiệt · Poisson*: lưới `n × n` điểm trong, lược đồ năm điểm, biên Dirichlet tùy chỉnh, nguồn nhiệt bằng 0, đều hoặc Gaussian. Có bài kiểm chứng "nghiệm toàn 1" (`b = A·1`).
-  - *Chuỗi lò xo*: cân bằng lực `K u = F`, độ cứng xen kẽ, có thể thêm liên kết chéo.
-  - *Mạng điện trở*: định luật Kirchhoff tại nút `G V = b`, nguồn áp và đất cố định.
-- **Bốn phương pháp lặp** dùng chung `A`, `b`, `x₀` và điều kiện dừng `‖b − Ax‖₂ ≤ max(rtol‖b‖₂, atol)`, tính trên phần dư thật sau mỗi bước.
-- **Theo dõi trực tiếp** trong lúc giải, có thể làm chậm từ 0,25 đến 64 bước/giây. Sau khi giải xong thì **phát lại**, tua, và **đi từng nút** trong 3 bước đầu: xem giá trị cũ, giá trị đề xuất, giá trị mới và láng giềng nào đã được cập nhật.
-- **Xem ma trận**: phương trình của từng hàng, ảnh cấu trúc thưa, ba mảng CSR (`data`, `indices`, `indptr`), và tải `A`, `b` dạng JSON.
-- **So sánh** bốn phương pháp: số bước, số lượt quét, thời gian tính, phần dư, sai khác so với nghiệm giải trực tiếp (`scipy.sparse.linalg.spsolve`).
-- **Bài toán lớn không cần dựng ma trận**: lưới Poisson đến 10.000 × 10.000 và mạng đến 100 triệu nút được tính bằng stencil/kết nối ngầm biên dịch với Numba. Máy chủ kiểm tra RAM trống trước khi cấp phát.
+- **Three models**, each leading to a sparse symmetric positive definite system `A x = b`:
+  - *Heat plate · Poisson*: an `n × n` interior grid, five-point stencil, custom Dirichlet boundary, zero, uniform or Gaussian heat source. Includes an "all-ones solution" check (`b = A·1`).
+  - *Spring chain*: force balance `K u = F`, alternating stiffness, optional cross links.
+  - *Resistor network*: Kirchhoff's current law `G V = b`, with a fixed voltage source and ground.
+- **Four iterative methods** sharing `A`, `b`, `x₀` and the stopping rule `‖b − Ax‖₂ ≤ max(rtol‖b‖₂, atol)`, checked on the true residual after every iteration.
+- **Live view** while solving, optionally slowed to 0.25–64 iterations per second. When the solve finishes you can **replay**, scrub, and **step node by node** through the first 3 iterations to see the old value, the proposal, the new value and which neighbours were already updated.
+- **Matrix views**: the equation of any row, the sparsity pattern, the three CSR arrays (`data`, `indices`, `indptr`), and a JSON download of `A` and `b`.
+- **Comparison** of all four methods: iterations, sweeps, compute time, residual, and the difference from a direct solve (`scipy.sparse.linalg.spsolve`).
+- **Large problems without building the matrix**: Poisson grids up to 10,000 × 10,000 and networks up to 100 million nodes run as Numba-compiled matrix-free stencils/implicit links. The server checks free RAM before allocating.
 
-## Chạy trên máy của bạn
+## Run it on your own machine
 
-Cần **Python 3.10 trở lên** (khuyên dùng 3.11 hoặc 3.12). Không cần Node hay bước build giao diện.
+Requires **Python 3.10 or newer** (3.11 or 3.12 recommended). No Node or frontend build step.
 
 ```bash
 git clone https://github.com/anhnb206110/sparse-lab.git
@@ -40,117 +40,123 @@ source .venv/bin/activate
 # Windows PowerShell
 # .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python server.py --port 8765
+python -m sparse_lab --port 8765
 ```
 
-Mở <http://127.0.0.1:8765>. Trên Windows có thể chạy `./run.ps1` để làm các bước trên tự động. Mặc định máy chủ chỉ nghe `127.0.0.1`; dùng `--host 0.0.0.0` nếu muốn máy khác trong mạng truy cập.
+Open <http://127.0.0.1:8765>. On Windows, `./run.ps1` does the steps above for you. By default the server listens on `127.0.0.1` only; pass `--host 0.0.0.0` to let other machines on your network connect.
 
-Hoặc dùng Docker:
+Or with Docker:
 
 ```bash
 docker build -t sparse-lab .
-docker run --rm -p 7860:7860 sparse-lab   # mở http://localhost:7860
+docker run --rm -p 7860:7860 sparse-lab   # open http://localhost:7860
 ```
 
-Khi chạy trên máy riêng, giới hạn thời gian và cảnh báo của bản demo không áp dụng (xem [Cấu hình](#cấu-hình)).
+On your own machine the demo's time cap and warning do not apply (see [Configuration](#configuration)).
 
-### Cần bao nhiêu RAM?
+### How much RAM?
 
-Với bài toán lớn, bộ nhớ chủ yếu là các vector `float64`: Jacobi cần hai vector (16 byte/ẩn), Gauss–Seidel, SOR và SSOR cần một (8 byte/ẩn). Máy chủ cộng thêm khoảng 256 MiB cho Python, NumPy và Numba, và chỉ cho chạy khi tổng này nhỏ hơn 75% RAM đang trống.
+For large problems memory is dominated by `float64` vectors: Jacobi needs two (16 bytes per unknown), Gauss–Seidel, SOR and SSOR need one (8 bytes per unknown). The server adds about 256 MiB for Python, NumPy and Numba, and runs only if the total is below 75% of the free RAM.
 
-| Bài toán | Số ẩn | Jacobi | GS / SOR / SSOR |
+| Problem | Unknowns | Jacobi | GS / SOR / SSOR |
 |---|---:|---:|---:|
-| Lưới 500 × 500 | 250 nghìn | ~4 MB | ~2 MB |
-| Lưới 1.000 × 1.000 | 1 triệu | ~16 MB | ~8 MB |
-| Lưới 5.000 × 5.000 | 25 triệu | ~400 MB | ~200 MB |
-| Lưới 10.000 × 10.000 | 100 triệu | ~1,5 GiB | ~0,75 GiB |
+| 500 × 500 grid | 250 thousand | ~4 MB | ~2 MB |
+| 1,000 × 1,000 grid | 1 million | ~16 MB | ~8 MB |
+| 5,000 × 5,000 grid | 25 million | ~400 MB | ~200 MB |
+| 10,000 × 10,000 grid | 100 million | ~1.5 GiB | ~0.75 GiB |
 
-RAM chỉ là một giới hạn. Lưới càng mịn thì phương pháp lặp cổ điển càng cần nhiều bước (với Jacobi, số bước tăng cỡ `n²`). Vì vậy lưới lớn chủ yếu bị giới hạn bởi thời gian chạy, và chạy được một bước chưa có nghĩa là sẽ hội tụ nhanh.
+RAM is only one limit. The finer the grid, the more iterations classical methods need (for Jacobi, roughly `n²`), so large grids are mostly limited by run time, and completing one iteration does not mean the method will converge quickly.
 
-## Cấu hình
+## Configuration
 
-Các biến môi trường dưới đây đều tùy chọn; khi không đặt, ứng dụng chạy như bản đầy đủ trên máy cá nhân.
+All environment variables are optional; without them the app runs as the full local version.
 
-| Biến | Mặc định | Ý nghĩa |
+| Variable | Default | Meaning |
 |---|---|---|
-| `SPARSE_LAB_PUBLIC_DEMO` | *(trống)* | Đặt `1` để bật chế độ demo công khai: hiện cảnh báo khi bài toán lớn. |
-| `SPARSE_LAB_SOFT_LIMIT_UNKNOWNS` | `250000` | Ngưỡng số ẩn bắt đầu hiện cảnh báo. |
-| `SPARSE_LAB_MAX_SECONDS` | *(không giới hạn)* | Giới hạn thời gian tính tối đa cho mỗi phương pháp; giao diện khóa các lựa chọn dài hơn. |
-| `SPARSE_LAB_SOURCE_URL` | link repo này | Đường dẫn mã nguồn hiện trong cảnh báo và thanh trên cùng. |
-| `PORT` | `7860` | Cổng của container Docker. |
+| `SPARSE_LAB_PUBLIC_DEMO` | *(unset)* | Set to `1` for public-demo mode: warn on large problems. |
+| `SPARSE_LAB_SOFT_LIMIT_UNKNOWNS` | `250000` | Number of unknowns above which the warning appears. |
+| `SPARSE_LAB_MAX_SECONDS` | *(no cap)* | Maximum compute time per method; longer options are disabled in the UI. |
+| `SPARSE_LAB_SOURCE_URL` | this repository | Source link shown in the warning and the top bar. |
+| `PORT` | `7860` | Port of the Docker container. |
 
-Bản demo trên Render dùng `SPARSE_LAB_PUBLIC_DEMO=1` và `SPARSE_LAB_MAX_SECONDS=300` (xem [`render.yaml`](render.yaml)).
+The Render demo uses `SPARSE_LAB_PUBLIC_DEMO=1` and `SPARSE_LAB_MAX_SECONDS=300` (see [`render.yaml`](render.yaml)).
 
-## Mô hình và thuật toán
+## Models and algorithms
 
-- **Tấm nhiệt.** Miền vuông đơn vị, `−Δu = f`, biên Dirichlet `u = g`. `n` là số điểm trong mỗi cạnh, `h = 1/(n+1)`, `N = n²`. Nhân lược đồ năm điểm với `h²` cho `4uᵢⱼ − (tổng bốn láng giềng) = h²fᵢⱼ`. Giá trị biên được chuyển sang `b`, nên `A` có 4 trên đường chéo, −1 ở các láng giềng và `nnz = 5n² − 4n`. Đánh số theo hàng, bắt đầu từ mép trên.
-- **Lò xo và điện trở.** Mỗi nút tự do là một ẩn; điểm neo hoặc nguồn/đất đã biết được chuyển sang vế phải. Trọng số cạnh là độ cứng `k` hoặc độ dẫn `g = 1/R`; xương sống xen kẽ trọng số chuẩn và 0,6 lần, nhánh chéo có trọng số riêng.
-- **Jacobi**: `x ← x + D⁻¹(b − Ax)`. **Gauss–Seidel / SOR**: quét theo thứ tự, dùng ngay giá trị mới, SOR trộn với hệ số `ω`. **SSOR**: một lượt SOR xuôi rồi một lượt SOR ngược trong mỗi bước.
-- Gợi ý `ω = 2/(1 + sin(π/(n+1)))` là ω tối ưu của SOR cho lưới Poisson này; nó không phải ω tối ưu cho SSOR hay cho các mô hình mạng.
-- **Lưới nhỏ** (`n ≤ 100`, mạng ≤ 80 nút): dựng `A` dạng CSR bằng SciPy, giải tam giác thưa, có nghiệm đối chứng giải trực tiếp. **Lưới lớn**: stencil hoặc kết nối ngầm viết bằng Numba, không dựng `A`, `b` hay vector phần dư đầy đủ. Giao diện chỉ nhận tối đa 80 × 80 điểm mẫu của nghiệm thật, còn phần dư luôn tính trên toàn bộ ẩn.
+- **Heat plate.** Unit square, `−Δu = f`, Dirichlet boundary `u = g`. `n` is the number of interior points per side, `h = 1/(n+1)`, `N = n²`. Multiplying the five-point stencil by `h²` gives `4uᵢⱼ − (sum of four neighbours) = h²fᵢⱼ`. Boundary values move into `b`, so `A` has 4 on the diagonal, −1 for neighbours and `nnz = 5n² − 4n`. Rows are numbered row-wise starting at the top edge.
+- **Springs and resistors.** Each free node is one unknown; known anchors or the source/ground move to the right-hand side. Edge weights are the stiffness `k` or the conductance `g = 1/R`; the backbone alternates the base weight and 0.6 times it, cross links have their own weights.
+- **Jacobi**: `x ← x + D⁻¹(b − Ax)`. **Gauss–Seidel / SOR**: ordered sweeps that use new values immediately; SOR blends with a factor `ω`. **SSOR**: a forward SOR sweep then a backward SOR sweep per iteration.
+- The suggestion `ω = 2/(1 + sin(π/(n+1)))` is the optimal SOR factor for this Poisson grid. It is not the optimum for SSOR or for the network models.
+- **Small problems** (`n ≤ 100`, networks with ≤ 80 nodes): `A` is assembled as SciPy CSR, triangular solves are sparse, and a direct reference solution is computed. **Large problems**: matrix-free Numba stencils or implicit links; `A`, `b` and the full residual vector are never allocated. The browser receives at most 80 × 80 samples of the true solution, while the residual always covers every unknown.
 
-Bài kiểm chứng `b = A·1`, lưới 31 × 31, `rtol = 10⁻⁶` cho đúng số bước tham chiếu: Jacobi **2213**, Gauss–Seidel **1108**, SOR **82** (ω ≈ 1,821465), SSOR **95** (ω = 1,9).
+The `b = A·1` check on a 31 × 31 grid with `rtol = 10⁻⁶` reproduces the reference iteration counts: Jacobi **2213**, Gauss–Seidel **1108**, SOR **82** (ω ≈ 1.821465), SSOR **95** (ω = 1.9).
 
-## Giới hạn
+## Limits
 
-- Lưới Poisson `n ≤ 10.000` (100 triệu ẩn); mạng tối đa 100 triệu nút; tối đa 20.000 bước; giới hạn tính 20 giây đến 1 giờ mỗi phương pháp.
-- Máy chủ chạy **một phép tính tại một thời điểm**; yêu cầu thứ hai nhận mã `409` cho đến khi phép tính trước xong hoặc bị dừng. RAM giữ tối đa 6 kết quả; kết quả cũ hơn 30 phút bị xóa khi có phép tính mới, và không có gì được lưu qua lần khởi động lại.
-- Thời gian hiển thị là số đo một lần trên máy đang chạy, không phải benchmark.
+- Poisson grids with `n ≤ 10,000` (100 million unknowns); networks up to 100 million nodes; at most 20,000 iterations; a compute limit of 20 seconds to 1 hour per method.
+- The server runs **one computation at a time**; a second request gets HTTP `409` until the first finishes or is stopped. RAM keeps at most 6 results; results older than 30 minutes are dropped when a new computation starts, and nothing survives a restart.
+- Displayed timings are single measurements on the machine running the server, not benchmarks.
 
 ## API
 
-Tài liệu tương tác ở `/api/docs`. Các điểm cuối chính:
+Interactive docs are at `/api/docs`. Main endpoints:
 
-| Phương thức | Đường dẫn | Việc |
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Trạng thái, RAM, cấu hình demo |
-| `POST` | `/api/problem` | Mô tả bài toán: kích thước, `nnz`, ảnh cấu trúc |
-| `POST` | `/api/matrix` | `A`, `b` dạng CSR (hoặc mô tả stencil với bài lớn) |
-| `POST` | `/api/row` | Một hàng của `A` |
-| `POST` | `/api/solve` | Bắt đầu giải, trả về `id` |
-| `GET` | `/api/jobs/{id}` · `/result` | Tiến độ và kết quả |
-| `POST` | `/api/jobs/{id}/cancel` · `/pace` | Dừng, đổi tốc độ |
+| `GET` | `/api/health` | Status, RAM, demo settings |
+| `POST` | `/api/problem` | Problem summary: size, `nnz`, sparsity image |
+| `POST` | `/api/matrix` | `A`, `b` in CSR (or a stencil description for large problems) |
+| `POST` | `/api/row` | One row of `A` |
+| `POST` | `/api/solve` | Start a solve, returns an `id` |
+| `GET` | `/api/jobs/{id}` · `/result` | Progress and result |
+| `POST` | `/api/jobs/{id}/cancel` · `/pace` | Stop, change speed |
 
-Thông báo lỗi trả về theo header `Accept-Language` (`vi` hoặc `en`).
+Error messages follow the `Accept-Language` header (`vi` or `en`).
 
-## Kiểm thử
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
-Bộ kiểm thử (26 ca) đối chiếu từng bước của bốn phương pháp với phép tách ma trận độc lập, kiểm tra stencil và biên, trường hợp `b = 0`, dừng và hủy, kết quả Numba khớp CSR, các ví dụ giải tay của lò xo và điện trở, số bước tham chiếu ở trên, API, và việc hai bộ từ điển Việt/Anh khớp khóa. Các tệp `tests/*.mjs` là kiểm thử trình duyệt bằng Playwright, chỉ dùng khi phát triển. `tests/check_100m.py` và `tests/check_large_networks.py` là phép thử nặng (100 triệu ẩn), không nằm trong bộ chạy thường xuyên. Ghi chép kiểm tra lúc bàn giao nằm ở [docs/VERIFICATION.md](docs/VERIFICATION.md).
+The suite (26 cases) checks every method step by step against an independent matrix splitting, the stencil and boundary handling, the `b = 0` case, stopping and cancellation, Numba results against CSR, hand-solved spring and resistor examples, the reference iteration counts above, the API, and that the Vietnamese and English dictionaries have matching keys. `tests/e2e/*.mjs` are Playwright browser tests for development only. `scripts/check_100m.py` and `scripts/check_large_networks.py` are heavy checks (100 million unknowns) outside the regular suite. The hand-over verification notes (in Vietnamese) are in [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
-## Triển khai (CI/CD)
+## Deployment (CI/CD)
 
-- **GitHub Actions** ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)) chạy mỗi lần đẩy và mỗi pull request:
-  1. `test`: cài `requirements-dev.txt`, chạy toàn bộ kiểm thử.
-  2. `docker`: build image, chạy container với `PORT=10000` và gọi `/api/health`.
-- **Render** ([`render.yaml`](render.yaml)) theo dõi nhánh `main` với chế độ *Auto-Deploy: After CI Checks Pass*: chỉ khi cả hai bước trên xanh thì Render mới build lại image và thay bản đang chạy. Bước nào đỏ thì bản cũ vẫn giữ nguyên.
+- **GitHub Actions** ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)) runs on every push and pull request:
+  1. `test`: installs `requirements-dev.txt` and runs the full suite.
+  2. `docker`: builds the image, runs it with `PORT=10000` and calls `/api/health`.
+- **Render** ([`render.yaml`](render.yaml)) watches `main` with *Auto-Deploy: After CI Checks Pass*: only when both jobs are green does Render rebuild the image and replace the running version. If either fails, the current version stays up.
 
-Muốn có bản riêng trên Render: fork repo, vào Render chọn **New → Blueprint**, trỏ tới fork của bạn. Bỏ `SPARSE_LAB_PUBLIC_DEMO` nếu không cần cảnh báo; gói trả phí có nhiều RAM hơn.
+For your own Render instance: fork the repository, choose **New → Blueprint** in Render and point it at your fork. Remove `SPARSE_LAB_PUBLIC_DEMO` if you do not want the warning; paid plans have more RAM.
 
-## Cấu trúc thư mục
+## Project layout
 
 ```
-server.py            FastAPI: API, hàng đợi một tác vụ, cấu hình demo
-solver.py            Lắp CSR, bốn phương pháp, trace từng nút (bài nhỏ)
-large_solver.py      Poisson lớn: stencil Numba, không dựng A
-networks.py          Lò xo và điện trở: lắp hệ có trọng số (bài nhỏ)
-large_networks.py    Mạng lớn: kết nối ngầm Numba
-hardware.py          Đọc RAM (Windows, Linux, giới hạn cgroup của container)
-messages.py          Thông báo lỗi Việt/Anh
-static/              Giao diện HTML/CSS/JS thuần, i18n.js, font kèm giấy phép OFL
-tests/               unittest và kiểm thử trình duyệt
-Dockerfile, render.yaml, .github/workflows/
+sparse_lab/                  Python package (the app)
+├── __main__.py              CLI: python -m sparse_lab [--host] [--port]
+├── server.py                FastAPI: API, single-job queue, demo settings
+├── messages.py              Vietnamese/English error messages
+├── hardware.py              Free RAM (Windows, Linux, container cgroup limit)
+├── solvers/
+│   ├── core.py              Request models, CSR assembly, four methods, node trace (small problems)
+│   ├── networks.py          Springs and resistors: weighted assembly (small problems)
+│   ├── large_grid.py        Large Poisson grids: Numba stencil, no A
+│   └── large_networks.py    Large networks: Numba implicit links
+└── static/                  Plain HTML/CSS/JS UI, i18n.js, bundled OFL font
+tests/                       unittest suite (run in CI)
+└── e2e/                     Playwright browser tests (development only)
+scripts/                     Heavy opt-in checks (100 million unknowns)
+docs/                        Verification notes
+Dockerfile, render.yaml, run.ps1, .github/workflows/
 ```
 
-## Giấy phép
+## License
 
-Mã nguồn phát hành theo [giấy phép MIT](LICENSE). Font Google Sans Flex trong `static/` theo [SIL Open Font License](static/OFL.txt).
+The code is released under the [MIT License](LICENSE). The Google Sans Flex font in `sparse_lab/static/` is under the [SIL Open Font License](sparse_lab/static/OFL.txt).
 
-## Tài liệu tham khảo
+## References
 
 - Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003.
 - D. M. Young, *Iterative Solution of Large Linear Systems*, Academic Press, 1971.

@@ -13,8 +13,8 @@ WORKDIR /home/user/app
 COPY --chown=user requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
-COPY --chown=user . .
+COPY --chown=user sparse_lab ./sparse_lab
 
 ENV PORT=7860
 EXPOSE 7860
-CMD ["sh", "-c", "exec uvicorn server:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "exec uvicorn sparse_lab.server:app --host 0.0.0.0 --port ${PORT}"]

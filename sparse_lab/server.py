@@ -1,4 +1,4 @@
-"""Sparse Lab FastAPI app. Run locally: python server.py [--port 8765].
+"""Sparse Lab FastAPI app. Run locally: python -m sparse_lab [--port 8765].
 
 Public-demo settings (all optional, read from the environment):
   SPARSE_LAB_PUBLIC_DEMO=1            show resource warnings in the UI
@@ -6,7 +6,6 @@ Public-demo settings (all optional, read from the environment):
   SPARSE_LAB_MAX_SECONDS=S            cap the compute limit per method
   SPARSE_LAB_SOURCE_URL=URL           link shown for self-hosting
 """
-import argparse
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -20,9 +19,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 import numpy as np
 
-from solver import Problem, SolveRequest, assemble, describe, reference, row_data, solve
-from hardware import memory_info
-from messages import AppError, language, text
+from .solvers.core import Problem, SolveRequest, assemble, describe, reference, row_data, solve
+from .hardware import memory_info
+from .messages import AppError, language, text
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Sparse Lab", docs_url="/api/docs")
@@ -52,10 +51,10 @@ def health():
 @app.post("/api/problem")
 def problem(p: Problem):
     if p.model!='poisson' and p.node_count>80:
-        from large_networks import describe as network_describe
+        from .solvers.large_networks import describe as network_describe
         return network_describe(p)
     if p.model == 'poisson' and p.n > 100:
-        from large_solver import describe as large_describe
+        from .solvers.large_grid import describe as large_describe
         return large_describe(p)
     return describe(assemble(p))
 
@@ -85,10 +84,10 @@ def row(p: RowRequest, request: Request):
         raise HTTPException(422, text("row_out_of_range", language(request.headers.get("accept-language"))))
     config = Problem(**p.model_dump(exclude={"index"}))
     if p.model!='poisson' and p.node_count>80:
-        from large_networks import row as network_row
+        from .solvers.large_networks import row as network_row
         return network_row(config,p.index)
     if p.model == 'poisson' and p.n > 100:
-        from large_solver import row as large_row
+        from .solvers.large_grid import row as large_row
         return large_row(config,p.index)
     return row_data(assemble(config), p.index)
 
@@ -119,10 +118,10 @@ def worker(job_id, req):
             if job["cancel"].is_set():
                 break
             if large_network:
-                from large_networks import solve as network_solve
+                from .solvers.large_networks import solve as network_solve
                 result=network_solve(req.problem,req,method,job['cancel'],update,lambda:job['rate'],seconds=req.time_budget)
             elif large:
-                from large_solver import solve as large_solve
+                from .solvers.large_grid import solve as large_solve
                 result = large_solve(req.problem,req,method,job["cancel"],update,lambda:job["rate"],seconds=req.time_budget)
             else:
                 result = solve(s, req, method, cancel=job["cancel"], progress=update,
@@ -202,11 +201,3 @@ def pace(jid: str, body: PaceRequest, request: Request):
         find(jid, request)["rate"] = body.rate
     return {"ok": True, "rate": body.rate}
 
-
-if __name__ == "__main__":
-    import uvicorn
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to accept connections from other machines")
-    args = parser.parse_args()
-    uvicorn.run(app, host=args.host, port=args.port)

@@ -7,8 +7,8 @@ import math
 import time
 import numpy as np
 from numba import njit
-from hardware import memory_info
-from messages import AppError
+from ..hardware import memory_info
+from ..messages import AppError
 
 
 def parameters(p):

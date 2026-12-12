@@ -4,7 +4,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.POISSON_PLAYWRIGHT_MODULE?pathToFileURL(process.env.POISSON_PLAYWRIGHT_MODULE).href:'playwright');
-const out=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../artifacts');
+const out=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../artifacts');
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.POISSON_CHROME?{executablePath:process.env.POISSON_CHROME}:{})});
 const page=await browser.newPage({viewport:{width:1440,height:1120},deviceScaleFactor:1});

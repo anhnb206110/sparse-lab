@@ -20,5 +20,6 @@ if (-not $Python) {
 & $Python -c 'import numpy, scipy, fastapi, uvicorn, numba'
 if ($LASTEXITCODE -ne 0) { throw 'Missing dependencies. Run: <python> -m pip install -r requirements.txt' }
 Write-Host "Sparse Lab: http://127.0.0.1:$Port"
-& $Python -X utf8 (Join-Path $root 'server.py') --port $Port
+Push-Location $root
+try { & $Python -X utf8 -m sparse_lab --port $Port } finally { Pop-Location }
 exit $LASTEXITCODE

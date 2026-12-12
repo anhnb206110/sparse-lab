@@ -7,10 +7,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fastapi.testclient import TestClient
-import server
-from messages import MESSAGES, language, text
+from sparse_lab import server
+from sparse_lab.messages import MESSAGES, language, text
 
-STATIC = ROOT / "static"
+STATIC = ROOT / "sparse_lab" / "static"
 
 
 def dictionary_keys(source, lang):

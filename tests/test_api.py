@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
-from server import app
+from sparse_lab.server import app
 
 
 class ApiTests(unittest.TestCase):

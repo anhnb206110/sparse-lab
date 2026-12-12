@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.POISSON_PLAYWRIGHT_MODULE?pathToFileURL(process.env.POISSON_PLAYWRIGHT_MODULE).href:'playwright');
 const browser=await chromium.launch({headless:true,executablePath:process.env.POISSON_CHROME});
 const page=await browser.newPage({viewport:{width:1366,height:768}});
-const out=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../artifacts');await mkdir(out,{recursive:true});
+const out=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../artifacts');await mkdir(out,{recursive:true});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
   await page.goto(process.env.POISSON_BASE_URL||'http://127.0.0.1:8766');

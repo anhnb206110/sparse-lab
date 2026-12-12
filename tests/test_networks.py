@@ -3,7 +3,7 @@ import sys,unittest
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from solver import Problem,SolveRequest,assemble,describe,make_step,reference,solve
+from sparse_lab.solvers.core import Problem,SolveRequest,assemble,describe,make_step,reference,solve
 
 
 class NetworkTests(unittest.TestCase):

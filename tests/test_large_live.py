@@ -5,8 +5,8 @@ import unittest
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from solver import Problem,SolveRequest,assemble,solve as sparse_solve
-import large_solver as large
+from sparse_lab.solvers.core import Problem,SolveRequest,assemble,solve as sparse_solve
+from sparse_lab.solvers import large_grid as large
 
 
 class LargeLiveTests(unittest.TestCase):

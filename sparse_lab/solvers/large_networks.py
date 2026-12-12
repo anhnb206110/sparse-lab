@@ -6,8 +6,8 @@ iterates are full-sized. Returned profiles and rows are explicitly sampled.
 import math,time
 import numpy as np
 from numba import njit
-from hardware import memory_info
-from messages import AppError
+from ..hardware import memory_info
+from ..messages import AppError
 
 
 def weight(p):return float(p.stiffness if p.model=='springs' else 1/p.resistance)

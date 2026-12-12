@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy import sparse
 from scipy.sparse.linalg import spsolve, spsolve_triangular
 
-from messages import AppError
+from ..messages import AppError
 
 
 class Problem(BaseModel):
@@ -62,7 +62,7 @@ class System:
 
 def assemble(p: Problem) -> System:
     if p.model != 'poisson':
-        from networks import assemble_network
+        from .networks import assemble_network
         return assemble_network(p)
     n = p.n
     h = 1 / (n + 1)

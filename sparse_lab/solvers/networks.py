@@ -8,7 +8,7 @@ diagonally dominant, suitable for all four stationary iterations.
 import math
 import numpy as np
 from scipy import sparse
-from solver import System, row_data
+from .core import System, row_data
 
 
 def assemble_network(p):
