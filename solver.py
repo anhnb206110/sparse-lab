@@ -13,6 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy import sparse
 from scipy.sparse.linalg import spsolve, spsolve_triangular
 
+from messages import AppError
+
 
 class Problem(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -205,7 +207,7 @@ def solve(s: System, req: SolveRequest, method, cancel=None, progress=None, seco
             norm_r = float(np.linalg.norm(r))
             compute_ms += (time.perf_counter()-t)*1000
             if not np.isfinite(norm_r):
-                raise ArithmeticError("Phép lặp sinh giá trị không hữu hạn.")
+                raise AppError("non_finite")
             history.append([k, norm_r, norm_r/norm_b if norm_b else None])
             if k % stride == 0:
                 frames.append(dict(k=k, x=x.tolist()))

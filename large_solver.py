@@ -8,6 +8,7 @@ import time
 import numpy as np
 from numba import njit
 from hardware import memory_info
+from messages import AppError
 
 
 def parameters(p):
@@ -121,7 +122,7 @@ def solve(p,req,method,cancel,progress,pace,seconds=20):
     needed=(n+2)**2*8*(2 if method=='jacobi' else 1)+256*1024**2
     hardware=memory_info()
     if hardware and needed>.75*hardware['available_bytes']:
-        raise ValueError(f'Lần chạy cần khoảng {needed/1024**3:.2f} GiB; RAM trống hiện tại {hardware["available_bytes"]/1024**3:.2f} GiB. Hãy giảm n hoặc giải phóng RAM.')
+        raise AppError('ram_grid',needed=needed/1024**3,available=hardware['available_bytes']/1024**3)
     # Compile on a tiny grid so startup is not charged as an iteration.
     tiny=np.zeros((4,4));jacobi(tiny,tiny.copy(),2,mode,q);sweep(tiny,2,1.,mode,q,False);residual(tiny,2,mode,q)
     x=np.full((n+2,n+2),req.initial,dtype=np.float64)

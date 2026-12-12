@@ -7,4 +7,12 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
+    # Deploy only after the GitHub Actions checks (test + docker) pass on main.
     autoDeployTrigger: checksPass
+    envVars:
+      - key: SPARSE_LAB_PUBLIC_DEMO
+        value: "1"
+      - key: SPARSE_LAB_SOFT_LIMIT_UNKNOWNS
+        value: "250000"
+      - key: SPARSE_LAB_MAX_SECONDS
+        value: "300"

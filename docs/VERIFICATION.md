@@ -1,5 +1,7 @@
 # Kiểm tra bản bàn giao — 2026-12-08
 
+> Ghi chép các kiểm tra đã chạy khi bàn giao mã nguồn, trên máy phát triển. Ảnh, log và báo cáo trong `artifacts/` không được đưa vào repo; có thể tạo lại bằng các script trong `tests/`. Từ sau bản này, bộ kiểm thử còn có thêm `tests/test_i18n.py` (từ điển Việt/Anh và thông báo lỗi theo ngôn ngữ).
+
 Backend: **19 kiểm tra đạt** qua `unittest discover -s tests -v`:
 
 - Bốn thuật toán khớp phép tách ma trận độc lập sau một bước; trace từng nút khớp nghiệm sau hai bước, gồm cả SSOR.

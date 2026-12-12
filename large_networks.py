@@ -7,6 +7,7 @@ import math,time
 import numpy as np
 from numba import njit
 from hardware import memory_info
+from messages import AppError
 
 
 def weight(p):return float(p.stiffness if p.model=='springs' else 1/p.resistance)
@@ -129,7 +130,7 @@ def solve(p,req,method,cancel,progress,pace,seconds=60):
     needed=8*N*(2 if method=='jacobi' else 1)+256*1024**2
     memory=memory_info()
     if memory and needed>.75*memory['available_bytes']:
-        raise ValueError(f'Cần khoảng {needed/1024**3:.2f} GiB; RAM trống {memory["available_bytes"]/1024**3:.2f} GiB. Hãy giảm số nút hoặc giải phóng RAM.')
+        raise AppError('ram_network',needed=needed/1024**3,available=memory['available_bytes']/1024**3)
     tiny=np.zeros(4);warm=(springs,p.cross_link,w,min(load,3),float(p.force),float(p.voltage))
     sweep(tiny,tiny.copy(),*warm,1.,True,False);residual(tiny,*warm)
     x=np.full(N,req.initial,dtype=np.float64);y=np.empty_like(x) if method=='jacobi' else x
@@ -148,7 +149,7 @@ def solve(p,req,method,cancel,progress,pace,seconds=60):
             if method=='jacobi':x,y=y,x
             if method=='ssor':sweep(x,y,*args,omega,False,True)
             nr=residual(x,*args);compute+=(time.perf_counter()-t)*1000
-            if not math.isfinite(nr):raise ArithmeticError('Giá trị lặp không hữu hạn.')
+            if not math.isfinite(nr):raise AppError('non_finite')
             hist.append([k,nr,nr/nb if nb else None])
             if k%stride==0:
                 frames.append(dict(k=k,x=sample().tolist()))

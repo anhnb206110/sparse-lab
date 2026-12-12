@@ -125,3 +125,11 @@
   .hero { padding: 18px 10px 20px; }
   .hero h1 { font-size: 29px; }
 }
+
+/* Top links, language switch and public-demo warning */
+.top-links { display: flex; align-items: center; gap: 18px; }
+.lang-toggle { font: inherit; font-size: 12px; font-weight: 650; letter-spacing: .06em; color: var(--blue); background: #fff; border: 1px solid #d0e1f4; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+.lang-toggle:hover, .lang-toggle:focus-visible { background: var(--soft); }
+.demo-notice { max-height: none; margin: 0 0 10px; background: #fff8eb; border-color: #f1d29a; color: #7a4b00; line-height: 1.45; }
+.demo-notice a { color: inherit; font-weight: 650; text-decoration: underline; }
+@media (max-width: 640px) { .top-links { gap: 10px; } }

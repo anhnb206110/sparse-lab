@@ -5,6 +5,9 @@ __pycache__
 *.pyc
 artifacts
 tests
+docs
 *.log
 server.pid
 run.ps1
+README*.md
+LICENSE

@@ -7,34 +7,34 @@ function configureNetworks(){
   $('springSettings').classList.toggle('hidden',!springs);$('resistorSettings').classList.toggle('hidden',springs);
   $('loadNode').max=$('nodeCount').value;
   if(+$('loadNode').value>+$('nodeCount').value)$('loadNode').value=$('nodeCount').value;
-  $('networkHelp').textContent=springs?'Hai đầu neo u = 0. Độ cứng xen kẽ k và 0,6k; liên kết chéo có độ cứng 0,4k. Tìm cân bằng tĩnh, không mô phỏng dao động.':'Nguồn V và đất 0 V là hai nút đã biết. Điện trở nối tiếp xen kẽ R và R/0,6; có thể thêm các nhánh chéo.';
-  document.querySelector('.hero .eyebrow').textContent='BA BÀI TOÁN. BỐN CÁCH TIẾN TỚI NGHIỆM.';
-  document.querySelector('.hero h1').innerHTML=springs?'Lực tác dụng.<br><span>Tìm vị trí cân bằng.</span>':graph?'Mạng đã nối.<br><span>Tìm điện thế từng nút.</span>':'Nhiệt độ chưa biết.<br><span>Tìm bằng từng bước lặp.</span>';
-  document.querySelector('.hero p').textContent=springs?'Thay lực và độ cứng, rồi xem từng bước lặp điều chỉnh chuyển vị của các nút.':graph?'Thay điện trở, điện áp nguồn và kết nối; theo dõi điện thế cùng dòng điện trên từng nhánh.':'Đặt điều kiện biên, chia lưới và quan sát cách mỗi phương pháp giải cùng một hệ thưa.';
-  document.querySelector('[data-tab=plate]').textContent=springs?'Chuỗi lò xo':graph?'Mạng điện trở':'Tấm nhiệt';
+  $('networkHelp').textContent=t(springs?'help_springs':'help_resistors');
+  document.querySelector('.hero .eyebrow').textContent=t('hero_eyebrow');
+  document.querySelector('.hero h1').innerHTML=t('hero_h1_'+model);
+  document.querySelector('.hero p').textContent=t('hero_p_'+model);
+  document.querySelector('[data-tab=plate]').textContent=t(springs?'tab_springs':graph?'tab_resistors':'tab_plate');
   $('suggestOmega').classList.toggle('hidden',graph);
-  $('omegaControls').querySelector('.help').textContent=graph?'0 < ω < 2. Hệ SPD đã neo; công thức ω tối ưu của lưới Poisson không áp dụng cho mạng này.':'0 < ω < 2. Gợi ý lý thuyết cho SOR trên lưới này, không phải tối ưu SSOR.';
+  $('omegaControls').querySelector('.help').textContent=t(graph?'omega_help_network':'omega_help_poisson');
 }
 function networkInfo(){
   const p=state.problem,graph=!!p.graph,springs=p.model==='springs';
   $('poissonDerivation').classList.toggle('hidden',graph);$('networkDerivation').classList.toggle('hidden',!graph);
-  $('metricH').previousElementSibling.textContent=graph?'LIÊN KẾT VẬT LÝ':'KHOẢNG LƯỚI h';
-  $('systemConvention').textContent=graph?'Mỗi nút tự do tương ứng một hàng/cột. Giá trị ở điểm neo hoặc nguồn/đất đã được chuyển sang vế phải.':'Hàng i = 1 nằm sát mép trên; đánh số từ trái sang phải, rồi từ trên xuống. Ma trận đã nhân h² nên đường chéo bằng 4.';
-  $('xMeaning').textContent=graph?(springs?'u · CHUYỂN VỊ CÁC NÚT (m)':'V · ĐIỆN THẾ CÁC NÚT (V)'):'x · CÁC ẨN THEO HÀNG';
-  $('bMeaning').textContent=graph?(springs?'F · LỰC TÁC DỤNG (N)':'b · ĐÓNG GÓP NGUỒN ĐIỆN'):'b · NGUỒN × h² + BIÊN';
-  $('matrixPreview').nextElementSibling.textContent=graph?(springs?'Kii cộng các độ cứng nối nút i; Kij = −kij nếu hai nút nối nhau.':'Gii cộng các độ dẫn nối nút i; Gij = −1/Rij nếu hai nút nối nhau.'):'4 ở đường chéo, −1 nối hai điểm trong kề nhau. Các vị trí còn lại bằng 0.';
+  $('metricHLabel').textContent=t(graph?'m_links':'m_h');
+  $('systemConvention').textContent=t(graph?'sys_conv_net':'sys_conv_poisson');
+  $('xMeaning').textContent=t(graph?(springs?'x_springs':'x_resistors'):'x_meaning');
+  $('bMeaning').textContent=t(graph?(springs?'b_springs':'b_resistors'):'b_meaning');
+  $('matrixCaption').textContent=t(graph?(springs?'mat_caption_springs':'mat_caption_resistors'):'mat_caption_poisson');
   if(!graph)return;
-  $('unit').textContent=p.unit;$('metricH').textContent=p.edge_count.toLocaleString('vi-VN');
+  $('unit').textContent=p.unit;$('metricH').textContent=int(p.edge_count);
   if(p.network_sampled){
-    $('capacityHint').textContent=`${p.full_N.toLocaleString('vi-VN')} ẩn thật · hiển thị ${p.N} điểm mẫu. Bộ đệm float64 tối đa khoảng ${bytes(p.working_bytes)}; không dựng toàn bộ A.`;
-    $('matrixStats').innerHTML=`Ma trận ${p.full_N.toLocaleString('vi-VN')} × ${p.full_N.toLocaleString('vi-VN')}<br>${p.nnz.toLocaleString('vi-VN')} hệ số khác 0<br>Nếu dựng CSR: ${bytes(p.csr_bytes)}<br>Đang tính kết nối ngầm · không cấp phát A`;
-    $('downloadMatrix').textContent='Tải mô tả mạng (.json)';
-    $('systemConvention').textContent='Chỉ số trong phương trình là chỉ số nút gốc; mỗi điểm trên hình là một mẫu của nghiệm toàn hệ. Các điểm ảnh kề nhau không phải liên kết vật lý.';
+    $('capacityHint').textContent=t('net_cap_sampled',{N:int(p.full_N),s:p.N,mem:bytes(p.working_bytes)});
+    $('matrixStats').innerHTML=t('net_stats_sampled',{N:int(p.full_N),nnz:int(p.nnz),csr:bytes(p.csr_bytes)});
+    $('downloadMatrix').textContent=t('download_network');
+    $('systemConvention').textContent=t('sys_conv_sampled');
   }else{
-  $('capacityHint').textContent=`${p.N} ẩn ${springs?'chuyển vị':'điện thế'} · ${p.edge_count} liên kết · 2 nút đã biết.`;
-  $('matrixStats').innerHTML=`Mật độ: <b>${fmt(100*p.density,2)}%</b><br>CSR thực tế: ${bytes(p.csr_bytes)}<br>Nếu lưu đặc: ${bytes(p.dense_bytes)}<br>${p.nnz} hệ số khác 0 · trọng số theo từng liên kết`;
+  $('capacityHint').textContent=t('net_cap',{N:p.N,kind:t(springs?'kind_disp':'kind_pot'),e:p.edge_count});
+  $('matrixStats').innerHTML=t('net_stats',{d:fmt(100*p.density,2),csr:bytes(p.csr_bytes),dense:bytes(p.dense_bytes),nnz:p.nnz});
   }
-  $('networkDerivation').innerHTML=`<div><span class="step-label">${springs?'CÂN BẰNG LỰC':'ĐỊNH LUẬT KIRCHHOFF TẠI NÚT'}</span><math display="block"><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>${springs?'k':'g'}</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>(</mo><msub><mi>${springs?'u':'V'}</mi><mi>i</mi></msub><mo>−</mo><msub><mi>${springs?'u':'V'}</mi><mi>j</mi></msub><mo>)</mo><mo>=</mo>${springs?'<msub><mi>F</mi><mi>i</mi></msub>':'<mn>0</mn>'}</math></div><div><span class="step-label">HỆ TUYẾN TÍNH</span><math display="block"><mi>${springs?'K':'G'}</mi><mi>${springs?'u':'V'}</mi><mo>=</mo><mi>${springs?'F':'b'}</mi></math><p class="caption">${springs?'Lò xo chỉ truyền lực giữa hai điểm được nối. Điểm neo giữ chuyển vị bằng 0.':'gij = 1/Rij là độ dẫn. Điện thế nguồn/đất đã biết; các điện thế còn lại là ẩn.'}</p></div>`;
+  $('networkDerivation').innerHTML=`<div><span class="step-label">${t(springs?'step_force':'step_kirchhoff')}</span><math display="block"><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>${springs?'k':'g'}</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>(</mo><msub><mi>${springs?'u':'V'}</mi><mi>i</mi></msub><mo>−</mo><msub><mi>${springs?'u':'V'}</mi><mi>j</mi></msub><mo>)</mo><mo>=</mo>${springs?'<msub><mi>F</mi><mi>i</mi></msub>':'<mn>0</mn>'}</math></div><div><span class="step-label">${t('step_linear')}</span><math display="block"><mi>${springs?'K':'G'}</mi><mi>${springs?'u':'V'}</mi><mo>=</mo><mi>${springs?'F':'b'}</mi></math><p class="caption">${t(springs?'deriv_springs':'deriv_resistors')}</p></div>`;
 }
 function networkEquation(row){
   return `<math>${row.columns.map((col,j)=>`${j?`<mo>${row.values[j]<0?'−':'+'}</mo>`:row.values[j]<0?'<mo>−</mo>':''}<mn>${fmt(Math.abs(row.values[j]),4)}</mn>${variable(col+1)}`).join('')}<mo>=</mo><mn>${fmt(row.rhs,4)}</mn></math>`;
@@ -45,14 +45,14 @@ function networkInspector(){
   $('nodeName').textContent=`${springs?'u':'V'}${sub(m+1)} ↔ x${sub(m+1)}`;$('nodeValue').textContent=fmt(state.x[m],4);$('rowIndex').value=m+1;
   $('stencil').replaceChildren();
   $('nodeEquation').innerHTML=networkEquation(row);$('selectedEquation').innerHTML=networkEquation(row);
-  $('rhsExplanation').textContent=`Nút ${m+1}: tổng ${springs?'lực đàn hồi':'dòng điện ra'} cân bằng ${springs?'lực tác dụng':'dòng cấp ngoài (0)'}; các nút đã biết đóng góp vào b = ${fmt(row.rhs,4)}.`;
+  $('rhsExplanation').textContent=t('rhs_net',{m:m+1,a:t(springs?'rhs_a_springs':'rhs_a_res'),b:t(springs?'rhs_b_springs':'rhs_b_res'),r:fmt(row.rhs,4)});
   const links=p.edges.filter(e=>e.a===m||e.b===m);
-  const details=links.map(e=>{const other=e.a===m?e.b:e.a,v=other<p.N?state.x[other]:p.fixed[other],flow=e.weight*(state.x[m]-v);return `${other<p.N?`Nút ${other+1}`:springs?'Neo':other===p.N?'Nguồn':'Đất'}: ${springs?'k':'g'}=${fmt(e.weight,3)}, ${springs?'k(uᵢ−uⱼ)':'Iᵢ→ⱼ'}=${fmt(flow,4)} ${springs?'N':'A'}`;});
+  const details=links.map(e=>{const other=e.a===m?e.b:e.a,v=other<p.N?state.x[other]:p.fixed[other],flow=e.weight*(state.x[m]-v);return `${other<p.N?t('link_node',{i:other+1}):t(springs?'link_anchor':other===p.N?'link_source':'link_ground')}: ${springs?'k':'g'}=${fmt(e.weight,3)}, ${springs?'k(uᵢ−uⱼ)':'Iᵢ→ⱼ'}=${fmt(flow,4)} ${springs?'N':'A'}`;});
   const trace=state.traceUpdate;
-  $('updateDetail').innerHTML=(trace?`Cũ ${fmt(trace.old,4)} · đề xuất <strong>${fmt(trace.raw,4)}</strong> · mới <strong>${fmt(trace.new,4)}</strong><br>`:'')+details.join('<br>');
+  $('updateDetail').innerHTML=(trace?t('trace_net',{o:fmt(trace.old,4),r:fmt(trace.raw,4),n:fmt(trace.new,4)}):'')+details.join('<br>');
   $('xVector').textContent='[ '+state.x.slice(0,12).map(v=>fmt(v,4)).join('; ')+(p.N>12?'; …':'')+' ]ᵀ';
   $('bVector').textContent='[ '+p.b.slice(0,12).map(v=>fmt(v,4)).join('; ')+(p.N>12?'; …':'')+' ]ᵀ';
-  $('csrLabel').textContent=`HÀNG NÚT ${m+1} / CSR`;
+  $('csrLabel').textContent=t('csr_label_node',{m:m+1});
   $('csrRow').textContent=`indptr = [${row.pointer.join(', ')}]; indices = [${row.columns.join(', ')}]; data = [${row.values.map(v=>fmt(v,4)).join('; ')}]`;
 }
 function networkResidual(){
@@ -81,7 +81,7 @@ function drawNetwork(){
   if(springs)for(let i=0;i<p.N;i++)positions[i].x+=state.x[i]*gain;
   state.graphPositions=positions;
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#727982';c.font='24px GoogleSansFlex, Segoe UI';
-  c.fillText(springs?'Vị trí hiển thị được co giãn để quan sát chuyển vị':'Màu nút: điện thế · mũi tên: chiều dòng điện',W/2,30);
+  c.fillText(t(springs?'draw_springs':'draw_resistors'),W/2,30);
   for(const e of p.edges){
     const a=positions[e.a],b=positions[e.b],selected=e.a===state.selected||e.b===state.selected;
     c.strokeStyle=selected?'#1f6fc0':'#b9c0c7';c.lineWidth=selected?3:2;c.beginPath();
@@ -106,21 +106,21 @@ function drawNetwork(){
     if(springs&&fixed){c.fillStyle='#dce1e6';c.fillRect(pos.x-9,315,18,90);}
     else{c.beginPath();c.arc(pos.x,pos.y,r,0,Math.PI*2);c.fillStyle=color(values[i]);c.fill();c.strokeStyle=i===state.selected?'#202124':'white';c.lineWidth=i===state.selected?4:2;c.stroke();
       if(p.N<=16||i===state.selected){c.fillStyle=heatTextColor(values[i]);c.font='17px GoogleSansFlex, Segoe UI';c.fillText(fixed?'●':String(i+1),pos.x,pos.y);}}
-    if((p.N<=16&&$('showValues').checked)||i===state.selected||fixed){c.fillStyle='#202124';c.font='21px GoogleSansFlex, Segoe UI';c.fillText(fixed?(springs?'Neo · 0 m':i===p.N?`Nguồn · ${fmt(values[i],1)} V`:'Đất · 0 V'):`${fmt(values[i],springs?2:3)} ${p.unit}`,pos.x,pos.y+(springs?(fixed?75:i%2?40:70):35));}
+    if((p.N<=16&&$('showValues').checked)||i===state.selected||fixed){c.fillStyle='#202124';c.font='21px GoogleSansFlex, Segoe UI';c.fillText(fixed?(springs?t('anchor_label'):i===p.N?t('source_label_v',{v:fmt(values[i],1)}):t('ground_label')):`${fmt(values[i],springs?2:3)} ${p.unit}`,pos.x,pos.y+(springs?(fixed?75:i%2?40:70):35));}
   });
   if(springs){
     const load=positions[p.load_node],F=state.config.force;
     if(F)graphArrow(c,load.x,270,load.x+Math.sign(F)*60,270);
     c.fillStyle='#1f6fc0';c.font='23px GoogleSansFlex, Segoe UI';c.fillText(`F = ${fmt(F,1)} N`,load.x,235);
-    c.fillStyle='#727982';c.font='23px GoogleSansFlex, Segoe UI';c.fillText('Dạng chuyển vị theo nút',420,580);
+    c.fillStyle='#727982';c.font='23px GoogleSansFlex, Segoe UI';c.fillText(t('disp_shape'),420,580);
     c.strokeStyle='#e4e8ed';c.beginPath();c.moveTo(95,700);c.lineTo(745,700);c.stroke();
     c.strokeStyle='#1f6fc0';c.lineWidth=3;c.beginPath();
     state.x.forEach((v,i)=>{const x=p.positions[i].x,y=700-v/span*75;if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();
     state.x.forEach((v,i)=>{c.fillStyle=color(v);c.beginPath();c.arc(p.positions[i].x,700-v/span*75,5,0,Math.PI*2);c.fill();});
   }
   $('scaleMin').textContent=`${fmt(state.scale[0],3)} ${p.unit}`;$('scaleMax').textContent=`${fmt(state.scale[1],3)} ${p.unit}`;
-  $('plateTitle').textContent=`${springs?'Cân bằng chuỗi lò xo':'Điện thế và dòng nhánh'}${state.result?` · ${names[state.result.method]} · bước ${state.k}`:''}`;
-  document.querySelector('.plate-figure .caption').textContent=springs?'Bấm một nút để xem lực và liên kết. Bước lặp tìm cân bằng, không phải thời gian dao động.':'Bấm nút xem điện thế và dòng nhánh; mũi tên tính từ ước lượng hiện tại, chưa chắc đã cân bằng dòng.';
+  $('plateTitle').textContent=t(springs?'title_springs':'title_resistors')+(state.result?t('title_step',{method:names[state.result.method],k:state.k}):'');
+  document.querySelector('.plate-figure .caption').textContent=t(springs?'cap_springs':'cap_resistors');
 }
 function networkClick(e){
   const rect=$('plate').getBoundingClientRect(),x=(e.clientX-rect.left)*840/rect.width,y=(e.clientY-rect.top)*$('plate').height/rect.height;
@@ -134,35 +134,35 @@ function initNetworks(){
   $('centerLoad').onclick=()=>{$('loadNode').value=Math.ceil(+$('nodeCount').value/2);changed();};
 }
 function methodExplanation(method){
-  if($('model').value==='poisson')return notes[method];
-  return {jacobi:'Mỗi nút đọc giá trị đầu bước của các nút được nối. Chia tổng có trọng số cho hệ số đường chéo của chính nút đó.',gs:'Quét theo chỉ số nút tăng dần; dùng ngay giá trị mới của các nút đã quét.',sor:'Cùng thứ tự với Gauss–Seidel, rồi trộn giá trị cũ và đề xuất bằng ω.',ssor:'Một bước gồm lượt theo chỉ số tăng dần rồi lượt giảm dần; cả hai dùng trọng số liên kết thật.'}[method];
+  if($('model').value==='poisson')return notes(method);
+  return t('net_note_'+method);
 }
 function sampledNetworkInspector(){
   const p=state.problem,m=state.selected,row=p.rows[m],original=row.index;
-  $('nodeName').textContent=`${p.model==='springs'?'u':'V'}(${(original+1).toLocaleString('vi-VN')})`;
+  $('nodeName').textContent=`${p.model==='springs'?'u':'V'}(${int(original+1)})`;
   $('nodeValue').textContent=fmt(state.x[m],5);$('rowIndex').value=original+1;$('stencil').replaceChildren();
   $('nodeEquation').innerHTML=networkEquation(row);$('selectedEquation').innerHTML=networkEquation(row);
-  $('rhsExplanation').textContent=`Nút gốc ${original+1}. Hệ số là các liên kết thật, không nối các điểm mẫu trên hình với nhau.`;
-  $('updateDetail').textContent=`Tính trên ${p.full_N.toLocaleString('vi-VN')} ẩn; hình có ${p.N} điểm mẫu. Phần dư kiểm toàn hệ. Không suy ra dòng/lực ở nhánh có nút chưa được truyền lên hình.`;
-  $('xVector').textContent='Mẫu x: [ '+state.x.slice(0,8).map(v=>fmt(v,4)).join('; ')+'; … ]';
-  $('bVector').textContent='Mẫu b: [ '+p.b.slice(0,8).map(v=>sci(v)).join('; ')+'; … ]';
-  $('csrLabel').textContent=`HÀNG GỐC ${original+1} · KẾT NỐI NGẦM`;
-  $('csrRow').textContent=`Cột 0-based: [${row.columns.join(', ')}]; hệ số: [${row.values.map(v=>sci(v)).join('; ')}]. Không cấp phát CSR.`;
+  $('rhsExplanation').textContent=t('sn_rhs',{i:int(original+1)});
+  $('updateDetail').textContent=t('sn_detail',{N:int(p.full_N),s:p.N});
+  $('xVector').textContent=t('sample_x',{v:state.x.slice(0,8).map(v=>fmt(v,4)).join('; ')});
+  $('bVector').textContent=t('sample_b',{v:p.b.slice(0,8).map(v=>sci(v)).join('; ')});
+  $('csrLabel').textContent=t('csr_label_implicit',{i:int(original+1)});
+  $('csrRow').textContent=t('csr_implicit',{cols:row.columns.join(', '),vals:row.values.map(v=>sci(v)).join('; ')});
 }
 function drawSampledNetwork(){
   fitPlate();const [c,W,H]=canvas('plate'),p=state.problem,left=100,right=755,top=120,bottom=365;
   const lo=state.scale[0],hi=state.scale[1],X=i=>left+(right-left)*i/(p.full_N-1),Y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo||1);
-  c.font='23px GoogleSansFlex, Segoe UI';c.fillStyle='#727982';c.textAlign='center';c.fillText(`${p.full_N.toLocaleString('vi-VN')} ẩn · ${p.N} điểm mẫu của nghiệm`,420,45);
+  c.font='23px GoogleSansFlex, Segoe UI';c.fillStyle='#727982';c.textAlign='center';c.fillText(t('sn_head',{N:int(p.full_N),s:p.N}),420,45);
   c.font='20px GoogleSansFlex, Segoe UI';
   for(let i=0;i<=4;i++){
     const v=lo+(hi-lo)*i/4,y=Y(v);c.strokeStyle='#e4e8ed';c.lineWidth=1;c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillStyle='#727982';c.textAlign='right';c.fillText(fmt(v,3),left-12,y);
   }
-  c.textAlign='center';for(let i=0;i<=4;i++){const id=Math.round((p.full_N-1)*i/4);c.fillText((id+1).toLocaleString('vi-VN'),X(id),bottom+40);}
-  c.fillText('Chỉ số nút gốc',420,bottom+85);
+  c.textAlign='center';for(let i=0;i<=4;i++){const id=Math.round((p.full_N-1)*i/4);c.fillText(int(id+1),X(id),bottom+40);}
+  c.fillText(t('sn_axis'),420,bottom+85);
   state.graphPositions=p.sample_indices.map((index,i)=>({x:X(index),y:Y(state.x[i])}));
   state.graphPositions.forEach((pos,i)=>{c.beginPath();c.arc(pos.x,pos.y,i===state.selected?10:5,0,Math.PI*2);c.fillStyle=color(state.x[i]);c.fill();if(i===state.selected){c.strokeStyle='#202124';c.lineWidth=3;c.stroke();}});
-  c.fillStyle='#202124';c.font='22px GoogleSansFlex, Segoe UI';c.fillText(`Nút ${p.sample_indices[state.selected]+1}: ${fmt(state.x[state.selected],5)} ${p.unit}`,420,85);
-  $('plateTitle').textContent=`${p.model==='springs'?'Chuyển vị':'Điện thế'} · ${state.result?names[state.result.method]+' · bước '+state.k:'chưa chạy'}`;
+  c.fillStyle='#202124';c.font='22px GoogleSansFlex, Segoe UI';c.fillText(t('sn_node',{i:int(p.sample_indices[state.selected]+1),v:fmt(state.x[state.selected],5),unit:p.unit}),420,85);
+  $('plateTitle').textContent=`${t(p.model==='springs'?'sn_title_disp':'sn_title_pot')} · ${state.result?t('sn_step',{method:names[state.result.method],k:state.k}):t('sn_not_run')}`;
   $('scaleMin').textContent=`${fmt(lo,3)} ${p.unit}`;$('scaleMax').textContent=`${fmt(hi,3)} ${p.unit}`;
-  document.querySelector('.plate-figure .caption').textContent='Chỉ các chấm là giá trị lấy mẫu. Không dựng mạng nhỏ thay thế; cập nhật và phần dư đều tính toàn hệ.';
+  document.querySelector('.plate-figure .caption').textContent=t('sn_caption');
 }

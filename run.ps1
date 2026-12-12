@@ -1,27 +1,24 @@
+# Windows launcher: creates .venv on first run, installs requirements, starts the server.
+# Usage: ./run.ps1 [-Port 8765] [-Python path\to\python.exe]
 param([string]$Python = '', [int]$Port = 8765)
 $ErrorActionPreference = 'Stop'
-$demoDirectory = $PSScriptRoot
-$workspaceDirectory = Split-Path (Split-Path $demoDirectory -Parent) -Parent
+$root = $PSScriptRoot
+$venvPython = Join-Path $root '.venv/Scripts/python.exe'
+
 if (-not $Python) {
-    $demoCandidates = @(
-        (Join-Path $demoDirectory '.venv/Scripts/python.exe'),
-        (Join-Path (Split-Path $workspaceDirectory -Parent) 'vieneu-env/Scripts/python.exe'),
-        (Join-Path $workspaceDirectory '.venv-smoke/Scripts/python.exe')
-    )
-    foreach ($demoCandidate in $demoCandidates) {
-        if (Test-Path -LiteralPath $demoCandidate) {
-            $Python = $demoCandidate
-            break
-        }
+    if (-not (Test-Path -LiteralPath $venvPython)) {
+        $base = Get-Command python -ErrorAction SilentlyContinue
+        if (-not $base) { throw 'Python 3.10+ not found on PATH. Install it from https://www.python.org/downloads/.' }
+        Write-Host 'Creating .venv ...'
+        & $base.Source -m venv (Join-Path $root '.venv')
+        & $venvPython -m pip install --upgrade pip
+        & $venvPython -m pip install -r (Join-Path $root 'requirements.txt')
     }
+    $Python = $venvPython
 }
-if (-not $Python) {
-    $demoCommand = Get-Command python -ErrorAction SilentlyContinue
-    if ($demoCommand) { $Python = $demoCommand.Source }
-}
-if (-not $Python) { throw 'Python not found. See README.md to create a virtual environment.' }
+
 & $Python -c 'import numpy, scipy, fastapi, uvicorn, numba'
-if ($LASTEXITCODE -ne 0) { throw 'Missing dependencies. Install requirements.txt in the selected Python environment.' }
-Write-Host "Poisson Lab: http://127.0.0.1:$Port"
-& $Python -X utf8 (Join-Path $demoDirectory 'server.py') --port $Port
+if ($LASTEXITCODE -ne 0) { throw 'Missing dependencies. Run: <python> -m pip install -r requirements.txt' }
+Write-Host "Sparse Lab: http://127.0.0.1:$Port"
+& $Python -X utf8 (Join-Path $root 'server.py') --port $Port
 exit $LASTEXITCODE
