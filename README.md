@@ -110,7 +110,7 @@ Quy trình CI/CD nằm trong `.github/workflows/ci-cd.yml`:
 
 1. **test**: cài `requirements-dev.txt`, chạy `python -m unittest discover -s tests -v`.
 2. **docker**: build `Dockerfile`, chạy thử container và gọi `/api/health`.
-3. **deploy** (chỉ khi đẩy lên `main`): `git push` mã sang Space.
+3. **deploy** (chỉ khi đẩy lên `main`): tải mã lên Space bằng `huggingface_hub` (tự tạo Space nếu chưa có).
 
 Cấu hình một lần trong *Settings → Secrets and variables → Actions* của repo GitHub:
 
