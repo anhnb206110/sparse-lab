@@ -1,0 +1,127 @@
+/* Keep the experiment visible while the settings column scrolls with the page. */
+.hero { padding: 25px 0 28px; }
+.hero h1 { font-size: 38px; margin: 12px 0; }
+.workspace { align-items: start; }
+.settings { display: block; padding: 12px 20px 20px; }
+.settings-group { border-bottom: 1px solid var(--line); }
+.settings-group summary,
+.convergence-panel > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 13px 0;
+}
+.settings-group summary::-webkit-details-marker,
+.convergence-panel > summary::-webkit-details-marker { display: none; }
+.settings-group summary::after,
+.convergence-panel > summary::after { content: '+'; font-size: 17px; font-weight: 400; color: var(--muted); }
+.settings-group[open] > summary::after,
+.convergence-panel[open] > summary::after { content: '−'; }
+.settings-group summary:focus-visible,
+.convergence-panel summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.settings-body { padding: 0 0 13px; }
+.settings-body > label:first-child { margin-top: 0; }
+.settings-actions .primary { margin-top: 16px; }
+.lab-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: 37px; border-bottom: 1px solid var(--line); }
+.lab-toolbar button { font-size: 12px; color: var(--blue); padding: 5px 0; }
+.lab-toolbar span { font-size: 9px; color: var(--muted); letter-spacing: .12em; }
+.workspace.settings-collapsed { grid-template-columns: minmax(0, 1fr); }
+.workspace.settings-collapsed .settings { display: none; }
+.convergence-panel { border-top: 1px solid var(--line); }
+.convergence-panel > summary { padding: 9px 0; color: var(--muted); }
+.convergence-panel .convergence { margin-top: 0; padding-top: 5px; border-top: 0; }
+
+@media (min-width: 1000px) and (min-height: 650px) {
+  .lab {
+    --chart-space: 0px;
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 10px;
+  }
+  .lab:has(#convergencePanel[open]) { --chart-space: 230px; }
+  .lab > :not(.view) { flex-shrink: 0; }
+  .lab .metrics { padding: 10px 0; }
+  .lab .metrics strong { font-size: 23px; margin-top: 2px; }
+  .lab .metrics > div:last-child strong { font-size: 16px; margin-top: 7px; }
+  .tabs button { padding: 10px 0 8px; }
+  .view { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  #view-plate.active { display: flex; flex-direction: column; overflow: hidden; }
+  .view-heading { margin: 12px 0 5px; flex-shrink: 0; }
+  .view-heading h2 { font-size: 21px; }
+  .view-heading .section-label { margin-bottom: 4px; }
+  .plate-layout { flex: 1; min-height: 0; height: 0; gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .plate-figure { min-height: 0; height: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .plate-figure canvas {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    flex-shrink: 0;
+    margin: 0 auto;
+  }
+  .plate-figure .caption { margin: 6px auto 3px; max-width: 460px; font-size: 10px; }
+  .plate-figure .legend { width: 85%; flex-shrink: 0; }
+  .plate-figure .caption { flex-shrink: 0; }
+  .legend { margin-top: 3px; }
+  .inspector { min-height: 0; max-height: 100%; overflow: auto; scrollbar-width: thin; margin: 0; padding-left: 18px; }
+  .inspector h3 { font-size: 20px; }
+  .node-value { margin: 8px 0 12px; }
+  .node-value span { font-size: 35px; }
+  .stencil { margin-bottom: 12px; grid-template-rows: repeat(3, 27px); }
+  .method-note { margin-top: 10px; padding-top: 9px; }
+  .chart-heading h3 { font-size: 12px; margin-top: 3px; }
+  .chart-heading .section-label { font-size: 8px; }
+  #convergence { height: 105px; margin-top: 4px; }
+  .result-metrics { padding: 1px 0 8px; }
+  .result-metrics strong { font-size: 16px; margin-top: 3px; }
+  .playback { padding: 10px 0; gap: 14px; }
+  .playback-note { padding-bottom: 8px; font-size: 9px; }
+  .notice { margin-top: 6px; padding: 6px 10px; max-height: 54px; overflow: auto; }
+}
+.live-toggle { font-size: 10px; color: var(--muted); margin: 0 0 5px; }
+.live-toggle input { accent-color: var(--blue); vertical-align: middle; }
+.field-head #n { width: 92px; }
+.lab.side-chart .inspector { visibility: hidden; }
+.lab.side-chart .convergence {
+  position: absolute;
+  z-index: 2;
+  background: white;
+  padding: 14px 0 14px 18px;
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.lab.side-chart .chart-heading { display: block; }
+.lab.side-chart #chartLegend { margin-top: 8px; }
+.lab.side-chart #convergence { height: 150px; min-height: 150px; }
+.lab.side-chart .result-metrics { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+@media (max-width: 999px), (max-height: 649px) {
+  .lab { position: static; height: auto; }
+  .view { min-height: 0; }
+}
+@media (max-width: 850px) {
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; border-radius: 10px 10px 0 0; }
+  .settings > * { grid-column: auto; }
+  .settings-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
+  .settings-actions .primary, .settings-actions .secondary { margin-top: 12px; }
+  .settings-actions #jobStatus, .settings-actions #cancel { grid-column: 1 / -1; }
+  .hero h1 { font-size: 34px; }
+}
+@media (max-width: 560px) {
+  .settings { display: block; padding: 7px 14px 15px; }
+  .settings-group summary { padding: 11px 0; }
+  .hero { padding: 18px 10px 20px; }
+  .hero h1 { font-size: 29px; }
+}

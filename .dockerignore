@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+artifacts
+tests
+*.log
+server.pid
+run.ps1

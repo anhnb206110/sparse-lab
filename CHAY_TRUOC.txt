@@ -1,0 +1,27 @@
+SPARSE LAB — MÃ NGUỒN MÔ PHỎNG
+
+Ba bài toán: tấm nhiệt Poisson, chuỗi lò xo, mạng điện trở.
+Backend: Python / NumPy / SciPy / Numba. Frontend: HTML, CSS, JavaScript.
+Không cần Node để chạy ứng dụng. Font và giấy phép OFL đã kèm theo.
+
+Giải nén, mở PowerShell tại thư mục sparse-lab, chạy:
+
+    python -m venv .venv
+    ./.venv/Scripts/python.exe -m pip install -r requirements.txt
+    ./.venv/Scripts/python.exe server.py --port 8765
+
+Mở http://localhost:8765
+Yêu cầu Python 3.10+; nên dùng Python 3.11 hoặc 3.12.
+
+Kiểm thử backend (tùy chọn):
+
+    ./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+    ./.venv/Scripts/python.exe -m unittest discover -s tests -v
+
+Các kiểm thử trình duyệt .mjs cần Playwright, chỉ dành cho phát triển.
+Các script check_100m.py và check_large_networks.py chạy phép thử lớn;
+không tự chạy khi khởi động hoặc khi chạy unittest.
+
+Đọc README.md để xem mô hình, giới hạn, cách lấy mẫu và điều kiện dừng.
+VERIFICATION.md mô tả các kiểm tra đã thực hiện; ảnh/log/kết quả đo không
+đóng gói trong bản source này, có thể tạo lại bằng các script kiểm thử.
